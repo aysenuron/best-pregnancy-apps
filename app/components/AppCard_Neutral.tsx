@@ -1,5 +1,5 @@
 "use client";
-import { getAppsFlyerAdParameters, getAppsFlyerDeepLinkGroupParameter } from "@/app/lib/appsflyer-ad";
+import { getAppsFlyerAdParameters } from "@/app/lib/appsflyer-ad";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -84,7 +84,6 @@ export function AppCard({
           deepLinkValue: { keys: ["utm_dp", "cub_dp"], defaultValue: "pregnancy_web" },
           webReferrer: "true",
           afCustom: [
-            getAppsFlyerDeepLinkGroupParameter(),
             { paramKey: "af_ss_ui", defaultValue: "true" },
             { paramKey: "af_c_id", keys: ["utm_id"] },
             { paramKey: "af_android_store_csl", defaultValue: "pregnancy" },

@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  async redirects() {
+    return [{ source: "/homepage", destination: "/", permanent: true }];
+  },
+
   /* Security and performance headers */
   async headers() {
     return [

@@ -4,7 +4,6 @@ import "./globals.css";
 import Script from "next/script";
 import { StickyDownloadBar } from "@/app/components/StickyDownloadBar";
 import { LanguageProvider } from "@/app/context/LanguageContext";
-import { LandingExperimentAnalytics } from "@/app/components/LandingExperimentAnalytics";
 import { SITE_AUTHOR, SITE_AUTHOR_URL } from "@/app/lib/site-author";
 
 const geistSans = Geist({
@@ -123,7 +122,6 @@ export default function RootLayout({
         <LanguageProvider>
           {children}
           <StickyDownloadBar />
-          <LandingExperimentAnalytics enabled={process.env.LANDING_AB_TEST_ENABLED === "true"} />
         </LanguageProvider>
       </body>
     </html>

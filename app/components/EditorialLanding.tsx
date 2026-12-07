@@ -40,7 +40,7 @@ export function EditorialLanding() {
         <div className={styles.hero}><h1>{editorial.title}</h1></div>
       </div>
 
-      <main data-landing-variant="redesign">
+      <main>
         <section className={`${styles.container} ${styles.intro}`}>
           <div className={styles.byline}>
             <span>{editorial.lastUpdated}</span>

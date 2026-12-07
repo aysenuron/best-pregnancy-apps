@@ -9,12 +9,10 @@ const moduleUrl = (source) => {
   });
   return `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`;
 };
-const helpersUrl = moduleUrl(await readFile(new URL("../app/lib/landing-experiment.ts", import.meta.url), "utf8"));
 const reactUrl = moduleUrl("export function useEffect(effect) { globalThis.__analyticsEffect = effect; }");
-const source = (await readFile(new URL("../app/components/LandingExperimentAnalytics.tsx", import.meta.url), "utf8"))
-  .replace('"react"', JSON.stringify(reactUrl))
-  .replace('"@/app/lib/landing-experiment"', JSON.stringify(helpersUrl));
-const { LandingExperimentAnalytics } = await import(moduleUrl(source));
+const source = (await readFile(new URL("../app/components/LandingDownloadAnalytics.tsx", import.meta.url), "utf8"))
+  .replace('"react"', JSON.stringify(reactUrl));
+const { LandingDownloadAnalytics } = await import(moduleUrl(source));
 
 function browser({ path = "/", cookie = "original", marker = "original", gtag = true } = {}, run) {
   const previous = { window: globalThis.window, document: globalThis.document, Element: globalThis.Element, IntersectionObserver: globalThis.IntersectionObserver, MutationObserver: globalThis.MutationObserver };
@@ -51,8 +49,8 @@ function browser({ path = "/", cookie = "original", marker = "original", gtag = 
     addEventListener: (_, listener) => listeners.add(listener),
     removeEventListener: (_, listener) => listeners.delete(listener),
   };
-  const mount = (enabled = true) => {
-    LandingExperimentAnalytics({ enabled });
+  const mount = () => {
+    LandingDownloadAnalytics();
     return globalThis.__analyticsEffect();
   };
   const click = (href, id = "", options = {}) => {
@@ -80,59 +78,37 @@ function browser({ path = "/", cookie = "original", marker = "original", gtag = 
   }
 }
 
-test("experiment analytics excludes disabled tests, direct previews, unassigned and stale cookie sessions", () => {
-  for (const configuration of [
-    { path: "/homepage", cookie: "redesign", marker: "redesign" },
-    { cookie: null },
-    { cookie: "redesign", marker: "original" },
-    { cookie: "invalid" },
-  ]) {
-    browser(configuration, ({ events, mount, listeners }) => {
-      mount();
+test("CTA analytics sends no extra page exposure and does not depend on retired assignments", () => {
+  for (const cookie of [null, "original", "redesign", "invalid"]) {
+    browser({ cookie, marker: null }, ({ events, mount, click, listeners }) => {
+      const cleanup = mount();
       assert.equal(events.length, 0);
+      click("https://app.cubtale.com/VTch", "cubtale-btn");
+      assert.deepEqual(events, [["event", "landing_cta_click", { link_id: "cubtale-btn" }]]);
+      cleanup();
       assert.equal(listeners.size, 0);
     });
   }
-  browser({}, ({ events, mount }) => {
-    mount(false);
-    assert.equal(events.length, 0);
-  });
-});
-
-test("rendered assignment emits one exposure per page load despite effect remounts", () => {
-  browser({ cookie: "redesign", marker: "redesign" }, ({ events, mount, listeners }) => {
-    const cleanup = mount();
-    cleanup();
-    mount();
-    assert.deepEqual(events, [["event", "landing_experiment_exposure", {
-      experiment_id: "landing-design-v1", variant: "redesign",
-    }]]);
-    assert.equal(listeners.size, 1);
-  });
 });
 
 test("delegated CTA events cover downloads and pump links without sending destinations or arbitrary IDs", () => {
   browser({}, ({ events, mount, click }) => {
     mount();
-    click("https://app.cubtale.com/VTch/pregnancy?utm_source=private", "quick-answer-download-btn");
+    click("https://app.cubtale.com/VTch/pregnancy?utm_source=private", "cubtale-btn");
     click("https://a.cubtale.link/free_pump_bestpregnancy?email=private", "free-pump-btn");
     click("https://app.cubtale.com/VTch?gclid=private", "arbitrary-personal-data");
     click("https://apps.apple.com/app/id123", "app-install");
     click("https://www.babycenter.com/", "babycenter-btn");
     click("javascript:alert(1)", "cubtale-btn");
     click("https://app.cubtale.com/VTch", "cubtale-btn", { defaultPrevented: true });
-    assert.deepEqual(events.slice(1).map((entry) => entry[2]), [
-      { experiment_id: "landing-design-v1", variant: "original", link_id: "quick-answer-download-btn" },
-      { experiment_id: "landing-design-v1", variant: "original", link_id: "free-pump-btn" },
-      { experiment_id: "landing-design-v1", variant: "original", link_id: "cubtale-download" },
-      { experiment_id: "landing-design-v1", variant: "original", link_id: "app-store-install" },
+    assert.deepEqual(events.map((entry) => entry[2]), [
+      { link_id: "cubtale-btn" },
+      { link_id: "free-pump-btn" },
+      { link_id: "cubtale-download" },
+      { link_id: "app-store-install" },
     ]);
-    assert.ok(events.slice(1).every((entry) => entry[1] === "landing_experiment_cta_click"));
+    assert.ok(events.every((entry) => entry[1] === "landing_cta_click"));
     assert.equal(JSON.stringify(events).includes("private"), false);
-    // Stop tagging a page if assignment no longer matches the rendered design.
-    globalThis.document.cookie = "pregnancy_landing_v1=redesign";
-    click("https://app.cubtale.com/VTch", "cubtale-btn");
-    assert.equal(events.length, 5);
   });
 });
 
@@ -141,9 +117,9 @@ test("events queue in the existing Google dataLayer when gtag has not initialize
     mount();
     click("https://app.cubtale.com/VTch", "cubtale-btn");
     const queued = globalThis.window.dataLayer.map((entry) => Array.from(entry));
-    assert.equal(queued[0][1], "landing_experiment_exposure");
-    assert.equal(queued[1][1], "landing_experiment_cta_click");
-    assert.equal(queued[1][2].link_id, "cubtale-btn");
+    assert.equal(queued.length, 1);
+    assert.equal(queued[0][1], "landing_cta_click");
+    assert.deepEqual(queued[0][2], { link_id: "cubtale-btn" });
   });
 });
 
@@ -154,14 +130,14 @@ test("button impressions require half visibility and count once across scrolling
     const cleanup = mount();
     show(button, 0);
     show(button, 0.49);
-    assert.equal(events.length, 1);
+    assert.equal(events.length, 0);
     show(button, 0.5);
     show(button, 1);
     cleanup();
     mount();
     show(button, 1);
-    assert.deepEqual(events.slice(1), [["event", "landing_experiment_cta_impression", {
-      experiment_id: "landing-design-v1", variant: "redesign", link_id: "cubtale-btn",
+    assert.deepEqual(events, [["event", "landing_cta_impression", {
+      link_id: "cubtale-btn",
     }]]);
     assert.equal(JSON.stringify(events).includes("private"), false);
   });
@@ -175,7 +151,7 @@ test("late sticky offers and store badges have distinct impression and click IDs
       const link = addLink(id, href);
       show(link);
       click(href, id);
-      assert.equal(events.at(-2)[1], "landing_experiment_cta_impression");
+      assert.equal(events.at(-2)[1], "landing_cta_impression");
       assert.equal(events.at(-2)[2].link_id, id);
       assert.equal(events.at(-1)[2].link_id, id);
     }
@@ -189,12 +165,15 @@ test("late sticky offers and store badges have distinct impression and click IDs
   });
 });
 
-test("button impressions stop when the assignment no longer matches the design", () => {
-  browser({}, ({ events, mount, addLink, show }) => {
+test("click tracking works without visibility APIs and ignores canceled and non-primary clicks", () => {
+  browser({}, ({ events, mount, click }) => {
+    delete globalThis.IntersectionObserver;
+    delete globalThis.MutationObserver;
     mount();
-    const button = addLink("cubtale-btn");
-    globalThis.document.cookie = "pregnancy_landing_v1=redesign";
-    show(button);
-    assert.equal(events.length, 1);
+    click("https://app.cubtale.com/VTch", "cubtale-btn", { button: 1 });
+    click("https://app.cubtale.com/VTch", "cubtale-btn", { defaultPrevented: true });
+    assert.equal(events.length, 0);
+    click("https://app.cubtale.com/VTch", "cubtale-btn");
+    assert.deepEqual(events, [["event", "landing_cta_click", { link_id: "cubtale-btn" }]]);
   });
 });

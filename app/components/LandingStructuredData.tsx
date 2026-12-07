@@ -1,17 +1,16 @@
-import { faqSchema } from "@/app/lib/faq-schema";
-import type { LandingVariant } from "@/app/lib/landing-experiment";
 import { APP_META, APP_ORDER } from "@/app/lib/pregnancy-app-meta";
 import { SITE_AUTHOR_SCHEMA } from "@/app/lib/site-author";
 import { translations } from "@/app/lib/translations";
 
 const SITE_URL = "https://bestpregnancy.app";
+const HOME_URL = `${SITE_URL}/`;
 const SCHEMA_CONTEXT = "https://schema.org";
 const organization = {
   "@context": SCHEMA_CONTEXT,
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
   name: "Best Pregnancy Apps",
-  url: `${SITE_URL}/`,
+  url: HOME_URL,
   logo: `${SITE_URL}/best-pregnancy-logo.svg`,
 };
 
@@ -24,18 +23,6 @@ const website = {
   name: organization.name,
   url: organization.url,
   publisher,
-};
-
-const chartImage = {
-  "@context": SCHEMA_CONTEXT,
-  "@type": "ImageObject",
-  contentUrl: `${SITE_URL}/pregnancy-apps-comparison-chart.jpg`,
-  name: "Pregnancy Apps Comparison Chart 2026",
-  description: "Feature comparison of Cubtale Pregnancy, Flo, What to Expect, Pregnancy+, Ovia, and BabyCenter.",
-  width: 1500,
-  height: 785,
-  uploadDate: "2026-01-06",
-  author: SITE_AUTHOR_SCHEMA,
 };
 
 const heroImage = {
@@ -76,26 +63,38 @@ const itemList = {
   }),
 };
 
-export function LandingStructuredData({ variant }: { variant: LandingVariant }) {
-  const redesign = variant === "redesign";
-  const image = redesign ? heroImage : chartImage;
-  const article = {
-    "@context": SCHEMA_CONTEXT,
-    "@type": "Article",
-    headline: redesign ? translations.en.editorialLanding.title : translations.en.hero.title,
-    author: SITE_AUTHOR_SCHEMA,
-    publisher,
-    isPartOf: { "@id": website["@id"] },
-    datePublished: "2026-01-05",
-    dateModified: redesign ? "2026-11-01" : "2026-03-23",
-    description: "Comprehensive comparison of the top 6 pregnancy tracking apps",
-    articleBody: translations.en.hero.description,
-    image: image.contentUrl,
-  };
+const article = {
+  "@context": SCHEMA_CONTEXT,
+  "@type": "Article",
+  "@id": `${HOME_URL}#article`,
+  mainEntityOfPage: { "@id": HOME_URL },
+  headline: translations.en.editorialLanding.title,
+  author: SITE_AUTHOR_SCHEMA,
+  publisher,
+  isPartOf: { "@id": website["@id"] },
+  datePublished: "2026-01-05",
+  dateModified: "2026-11-01",
+  description: "Comprehensive comparison of the top 6 pregnancy tracking apps",
+  articleBody: translations.en.hero.description,
+  image: heroImage.contentUrl,
+};
 
+const faqPage = {
+  "@context": SCHEMA_CONTEXT,
+  "@type": "FAQPage",
+  "@id": HOME_URL,
+  url: HOME_URL,
+  mainEntity: translations.en.faq.items.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
+};
+
+export function LandingStructuredData() {
   return (
     <>
-      {[organization, website, article, itemList, image, faqSchema].map((block) => (
+      {[organization, website, article, itemList, heroImage, faqPage].map((block) => (
         <script
           key={block["@type"]}
           type="application/ld+json"
