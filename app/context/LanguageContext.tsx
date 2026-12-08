@@ -27,7 +27,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
     // Read the browser preference after the static English page hydrates.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLanguageState(resolveLanguage(stored, navigator.languages));
+    setLanguageState(resolveLanguage(stored, navigator.language));
   }, []);
 
   useEffect(() => {

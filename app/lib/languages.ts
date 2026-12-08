@@ -16,14 +16,10 @@ export function isLanguage(value: string | null): value is Language {
 
 export function resolveLanguage(
   savedLanguage: string | null,
-  browserLanguages: readonly string[],
+  browserLanguage: string,
 ): Language {
   if (isLanguage(savedLanguage)) return savedLanguage;
 
-  for (const locale of browserLanguages) {
-    const language = locale.toLowerCase().split("-")[0];
-    if (isLanguage(language)) return language;
-  }
-
-  return "en";
+  const language = browserLanguage.toLowerCase().split("-")[0];
+  return isLanguage(language) ? language : "en";
 }
