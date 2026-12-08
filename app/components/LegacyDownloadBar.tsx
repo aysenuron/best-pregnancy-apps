@@ -1,5 +1,7 @@
 "use client";
+import { useLanguage } from "@/app/context/LanguageContext";
 import { getAppsFlyerAdParameters } from "@/app/lib/appsflyer-ad";
+import { translations } from "@/app/lib/translations";
 
 import { useEffect, useState } from "react";
 
@@ -14,6 +16,8 @@ type AppsFlyerScript = {
 };
 
 export function LegacyDownloadBar({ track = true }: { track?: boolean }) {
+  const { language } = useLanguage();
+  const { download } = translations[language].sticky;
   const [link, setLink] = useState(FALLBACK);
 
   useEffect(() => {
@@ -73,15 +77,15 @@ export function LegacyDownloadBar({ track = true }: { track?: boolean }) {
   return (
     <>
       <div className="download-bar-spacer" aria-hidden="true" />
-      <aside aria-label="Download Cubtale" className="download-bar fixed inset-x-0 bottom-0 z-50 bg-purple-500 shadow-lg">
+      <aside aria-label={download} className="download-bar fixed inset-x-0 bottom-0 z-50 bg-purple-500 shadow-lg">
         <a
           href={link}
           id="sticky-cubtale-download-btn"
           target="_blank"
           rel="sponsored noopener noreferrer"
-          className="flex w-full items-center justify-center py-3 text-lg font-semibold text-white transition-colors hover:bg-purple-600 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
+          className="flex w-full items-center justify-center gap-1.5 px-4 py-3 text-center text-lg font-semibold text-white transition-colors hover:bg-purple-600 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
         >
-          🤍 Download Cubtale
+          <span aria-hidden="true">🤍</span> {download}
         </a>
       </aside>
     </>

@@ -7,7 +7,7 @@
 .page h2, .page h3, .page p, .page figure { margin: 0; }
 .page h2 { font-size: clamp(30px, 3vw, 46px); line-height: 1.25; font-weight: 400; }
 .page h3 { font-size: 21px; line-height: 1.4; font-weight: 700; }
-.page ul { list-style: disc; padding-left: 24px; }
+.page ul { list-style: disc; padding-inline-start: 24px; }
 .page li + li { margin-top: 5px; }
 .page section, .page [id] { scroll-margin-top: 24px; }
 .container { width: min(1160px, calc(100% - 64px)); margin-inline: auto; }
@@ -25,6 +25,8 @@
 .mobileNav { display: none; }
 .hero { display: grid; place-items: center; padding: 38px 24px 70px; min-height: 408px; }
 .hero h1 { margin: 0; max-width: 760px; text-align: center; color: #20124d; font-size: clamp(46px, 5.3vw, 82px); line-height: 1.17; font-weight: 400; letter-spacing: -1.5px; text-wrap: balance; }
+.page:lang(ar) { font-family: "Noto Naskh Arabic", "Geeza Pro", Tahoma, Arial, serif; }
+.hero h1:lang(ar) { letter-spacing: normal; }
 .intro { text-align: center; padding-block: 48px 30px; }
 .byline { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; font-size: 13px; font-family: var(--font-geist-sans), Arial, sans-serif; color: #626262; margin-bottom: 22px; }
 .cta { margin-top: 24px; }
@@ -59,7 +61,7 @@
 .faq { padding-block: 64px; max-width: 960px; }
 .faq > p { margin: 18px 0 36px; font-size: 16px; color: #555; }
 .faq details { border-bottom: 1px solid #ddd; padding-block: 22px; }
-.faq summary { cursor: pointer; font-size: 19px; font-weight: 700; padding-right: 12px; }
+.faq summary { cursor: pointer; font-size: 19px; font-weight: 700; padding-inline-end: 12px; }
 .faq details p { font-size: 16px; padding: 16px 0 2px; }
 .disclaimer { margin-top: 40px; background: #f8f6f9; padding: 28px; font-size: 14px; }
 .disclaimer p { margin-top: 12px; }
@@ -82,7 +84,7 @@
   .page { font-size: 16px; }
   .container, .header { width: calc(100% - 40px); }
   .header { min-height: 72px; gap: 12px; }
-  .logo img { width: 126px; }
+  .logo img { width: clamp(106px, 33vw, 126px); }
   .headerActions { gap: 6px; }
   .cover { min-height: 370px; }
   .hero { min-height: 298px; padding: 28px 24px 48px; }

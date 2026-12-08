@@ -1,4 +1,11 @@
-export const translations = {
+import type { Language } from "./languages";
+import { ar } from "./locales/ar";
+import { de } from "./locales/de";
+import { fr } from "./locales/fr";
+import { it } from "./locales/it";
+import { tr } from "./locales/tr";
+
+const baseTranslations = {
   en: {
     editorialLanding: {
       "title": "Best Pregnancy Apps in 2026",
@@ -487,9 +494,7 @@ export const translations = {
     featureChart: {
       title: "Pregnancy App Feature Comparison Chart",
       subtitle: "Comprehensive analysis of features across leading pregnancy tracking applications",
-      comparing: "Comparing",
-      featuresAcross: "features across",
-      apps: "apps",
+      summary: "Comparing {features} features across {apps} apps",
       featureCol: "Feature",
       adoption: "adoption",
       available: "Available",
@@ -578,8 +583,20 @@ export const translations = {
       faq: "FAQ",
       copyright: "bestpregnancy.app All rights reserved.",
     },
+    authorProfile: {
+      description: "Courtney Miller is the author of the Best Pregnancy Apps comparison.",
+      backLink: "Read the pregnancy app comparison",
+    },
+    storeBadges: {
+      appStore: "Download on the App Store",
+      googlePlay: "Get it on Google Play",
+    },
     sticky: {
-      download: "🤍 Download Cubtale Pregnancy",
+      download: "Download Cubtale",
+      pumpOfferLabel: "Free breast pump offer",
+      pumpEyebrow: "For your next chapter",
+      pumpDescription: "A little support for your feeding journey.",
+      pumpCta: "Get Your Free Pump Today",
     },
     common: {
       download: "Download",
@@ -1074,9 +1091,7 @@ export const translations = {
     featureChart: {
       title: "Tabla Comparativa de Funciones de Apps de Embarazo",
       subtitle: "Análisis integral de funciones en las principales aplicaciones de seguimiento de embarazo",
-      comparing: "Comparando",
-      featuresAcross: "funciones en",
-      apps: "apps",
+      summary: "Comparando {features} funciones en {apps} apps",
       featureCol: "Función",
       adoption: "adopción",
       available: "Disponible",
@@ -1165,8 +1180,20 @@ export const translations = {
       faq: "Preguntas Frecuentes",
       copyright: "bestpregnancy.app Todos los derechos reservados.",
     },
+    authorProfile: {
+      description: "Courtney Miller es la autora de la comparativa de Best Pregnancy Apps.",
+      backLink: "Leer la comparativa de apps de embarazo",
+    },
+    storeBadges: {
+      appStore: "Descargar en el App Store",
+      googlePlay: "Disponible en Google Play",
+    },
     sticky: {
-      download: "🤍 Descargar Cubtale Pregnancy",
+      download: "Descargar Cubtale",
+      pumpOfferLabel: "Oferta de sacaleches gratis",
+      pumpEyebrow: "Para tu próxima etapa",
+      pumpDescription: "Un poco de apoyo durante la lactancia.",
+      pumpCta: "Consigue tu sacaleches gratis hoy",
     },
     common: {
       download: "Descargar",
@@ -1174,4 +1201,13 @@ export const translations = {
   },
 };
 
-export type Translations = typeof translations.en;
+export type Translations = typeof baseTranslations.en;
+
+export const translations = {
+  ...baseTranslations,
+  fr,
+  de,
+  it,
+  tr,
+  ar,
+} satisfies Record<Language, Translations>;

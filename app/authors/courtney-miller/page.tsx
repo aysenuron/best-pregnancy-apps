@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SITE_AUTHOR, SITE_AUTHOR_SCHEMA, SITE_AUTHOR_URL } from "@/app/lib/site-author";
+import { ProfileCopy } from "./ProfileCopy";
 
 const description = `${SITE_AUTHOR} is the author of the Best Pregnancy Apps comparison.`;
 
@@ -25,10 +25,7 @@ export default function CourtneyMillerProfile() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profile).replace(/</g, "\\u003c") }}
       />
       <h1 className="text-4xl font-semibold">{SITE_AUTHOR}</h1>
-      <p className="mt-4 text-gray-700">{description}</p>
-      <Link href="/" className="mt-6 inline-block underline underline-offset-4">
-        Read the pregnancy app comparison
-      </Link>
+      <ProfileCopy />
     </main>
   );
 }

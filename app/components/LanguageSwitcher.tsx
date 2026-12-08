@@ -1,33 +1,30 @@
 "use client";
+import { ChevronDown, Globe } from "lucide-react";
 import { useLanguage } from "@/app/context/LanguageContext";
+import { isLanguage, languages } from "@/app/lib/languages";
 
 export function LanguageSwitcher() {
   const { language, setLanguage } = useLanguage();
 
   return (
-    <div className="flex items-center gap-0.5 rounded-full border border-gray-200 p-0.5 bg-gray-50 flex-shrink-0">
-      <button
-        onClick={() => setLanguage("en")}
-        className={`flex items-center gap-1 px-2 py-1 rounded-full transition-all text-[12px] font-medium leading-none ${
-          language === "en"
-            ? "bg-white shadow-sm text-gray-900"
-            : "text-gray-500 hover:text-gray-700"
-        }`}
-        aria-label="Switch to English"
+    <div className="relative flex shrink-0 items-center">
+      <Globe aria-hidden="true" className="pointer-events-none absolute start-2.5 size-3.5 text-gray-600" />
+      <select
+        aria-label={languages[language].label}
+        value={language}
+        onChange={(event) => {
+          const nextLanguage = event.currentTarget.value;
+          if (isLanguage(nextLanguage)) setLanguage(nextLanguage);
+        }}
+        className="min-h-10 w-28 cursor-pointer appearance-none rounded-full border border-gray-300 bg-white ps-7 pe-6 text-sm font-medium text-gray-900 transition-colors hover:border-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#20124d] sm:w-32 sm:ps-8 sm:pe-7"
       >
-        <span className="text-[14px]">🇺🇸</span> EN
-      </button>
-      <button
-        onClick={() => setLanguage("es")}
-        className={`flex items-center gap-1 px-2 py-1 rounded-full transition-all text-[12px] font-medium leading-none ${
-          language === "es"
-            ? "bg-white shadow-sm text-gray-900"
-            : "text-gray-500 hover:text-gray-700"
-        }`}
-        aria-label="Cambiar a Español"
-      >
-        <span className="text-[14px]">🇪🇸</span> ES
-      </button>
+        {Object.entries(languages).map(([code, { name, direction }]) => (
+          <option key={code} value={code} lang={code} dir={direction}>
+            {name}
+          </option>
+        ))}
+      </select>
+      <ChevronDown aria-hidden="true" className="pointer-events-none absolute end-2 size-3.5 text-gray-600" />
     </div>
   );
 }

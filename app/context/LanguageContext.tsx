@@ -1,7 +1,8 @@
 "use client";
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { languages, resolveLanguage, type Language } from "@/app/lib/languages";
 
-export type Language = "en" | "es";
+const PREFERENCE_KEY = "preferred-language";
 
 interface LanguageContextType {
   language: Language;
@@ -17,19 +18,30 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("en");
 
   useEffect(() => {
-    const stored = localStorage.getItem("preferred-language") as Language | null;
-    if (stored === "en" || stored === "es") {
-      setLanguageState(stored);
-    } else {
-      if (navigator.language.startsWith("es")) {
-        setLanguageState("es");
-      }
+    let stored = null;
+    try {
+      stored = localStorage.getItem(PREFERENCE_KEY);
+    } catch {
+      // The browser language still works when storage is disabled.
     }
+
+    // Read the browser preference after the static English page hydrates.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLanguageState(resolveLanguage(stored, navigator.languages));
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = languages[language].direction;
+  }, [language]);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem("preferred-language", lang);
+    try {
+      localStorage.setItem(PREFERENCE_KEY, lang);
+    } catch {
+      // The selection still applies until the page is reloaded.
+    }
   };
 
   return (

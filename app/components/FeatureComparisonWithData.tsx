@@ -20,6 +20,8 @@ interface CategoryData {
 const FeatureComparisonChart: React.FC<{ editorial?: boolean }> = ({ editorial = false }) => {
   const { language } = useLanguage();
   const tChart = translations[language].featureChart;
+  const formatCount = new Intl.NumberFormat(language);
+  const formatPercent = new Intl.NumberFormat(language, { style: "percent" });
 
   // Actual data from Cubtale Pregnancy spreadsheet
   const categories: CategoryData[] = [
@@ -458,7 +460,7 @@ const FeatureComparisonChart: React.FC<{ editorial?: boolean }> = ({ editorial =
     return totalCount > 0 ? Math.round((trueCount / totalCount) * 100) : 0;
   };
 
-  const ComparisonChart = ({ data }: { data: CategoryData }) => {
+  const renderComparisonChart = (data: CategoryData) => {
     return (
       <div className={editorial ? "bg-white border border-gray-200 overflow-hidden" : "bg-white rounded-b-2xl shadow-lg border border-gray-200 overflow-hidden"}>
         {/* Header */}
@@ -467,7 +469,9 @@ const FeatureComparisonChart: React.FC<{ editorial?: boolean }> = ({ editorial =
             {tChart.categoryLabels[data.category as keyof typeof tChart.categoryLabels] ?? data.category}
           </h3>
           <p className="text-blue-950 text-sm mt-1">
-            {tChart.comparing} {data.features.length} {tChart.featuresAcross} {appNames.length} {tChart.apps}
+            {tChart.summary
+              .replace("{features}", formatCount.format(data.features.length))
+              .replace("{apps}", formatCount.format(appNames.length))}
           </p>
         </div>
 
@@ -477,15 +481,15 @@ const FeatureComparisonChart: React.FC<{ editorial?: boolean }> = ({ editorial =
             {/* Column Headers */}
             <thead className="bg-gray-50 border-b-2 border-gray-200">
               <tr>
-                <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider w-80">
+                <th className="px-6 py-4 text-start text-xs font-bold text-gray-700 uppercase tracking-wider w-80">
                   {tChart.featureCol}
                 </th>
                 {appNames.map((app) => (
                   <th key={app} className="px-4 py-4 text-center">
                     <div className="flex flex-col items-center gap-1">
-                      <span className="text-xs font-bold text-blue-950">
+                      <bdi className="text-xs font-bold text-blue-950">
                         {app}
-                      </span>
+                      </bdi>
                     </div>
                   </th>
                 ))}
@@ -508,7 +512,7 @@ const FeatureComparisonChart: React.FC<{ editorial?: boolean }> = ({ editorial =
                             {tChart.featureNames[feature.feature as keyof typeof tChart.featureNames] ?? feature.feature}
                           </span>
                           <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
-                            {score}% {tChart.adoption}
+                            {formatPercent.format(score / 100)} {tChart.adoption}
                           </span>
                         </div>
                         {feature.description && (
@@ -535,7 +539,7 @@ const FeatureComparisonChart: React.FC<{ editorial?: boolean }> = ({ editorial =
         {/* Footer Summary */}
         <div className="bg-gray-50 px-6 py-4 border-t border-gray-200">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-6 text-xs">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center">
                   <Check className="w-4 h-4 text-emerald-600" />
@@ -594,7 +598,7 @@ const FeatureComparisonChart: React.FC<{ editorial?: boolean }> = ({ editorial =
 
         {/* Selected Chart */}
         <div className="mb-12">
-          <ComparisonChart data={selectedData} />
+          {renderComparisonChart(selectedData)}
         </div>
       </div>
     </div>

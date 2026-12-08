@@ -17,6 +17,7 @@ export function EditorialLanding() {
   const { language } = useLanguage();
   const t = translations[language];
   const editorial = t.editorialLanding;
+  const formatPercent = new Intl.NumberFormat(language, { style: "percent" });
   const [menuOpen, setMenuOpen] = useState(false);
   const [cubtaleLink, setCubtaleLink] = useState("https://app.cubtale.com/VTch/pregnancy");
   const nav = [
@@ -56,21 +57,21 @@ export function EditorialLanding() {
             const meta = APP_META[name];
             const review = editorial.reviews[name];
             return <article key={name} className={styles.review}>
-              <h2><a href={`#review-${index + 1}`}>{index + 1}. {name}: ({meta.rating})</a></h2>
+              <h2><a href={`#review-${index + 1}`}>{index + 1}. <bdi>{name}</bdi>: (<bdi>{meta.rating}</bdi>)</a></h2>
               <div id={`review-${index + 1}`} className={styles.reviewBody}>
                 <figure className={styles.appImage}>
                   <Image src={meta.screenshot} alt={name} width={900} height={600} sizes="(min-width: 900px) 45vw, 100vw" />
                   {name === "Cubtale Pregnancy" && (
                     <div className={styles.storeBadges}>
                       <a id="cubtale-app-store-btn" href={cubtaleLink} target="_blank" rel="sponsored noopener noreferrer" aria-label={`${editorial.downloadCubtale} — App Store`}>
-                        <Image src="/badges/app-store.png" alt="Download on the App Store" width={498} height={166} sizes="144px" />
+                        <Image src="/badges/app-store.png" alt={t.storeBadges.appStore} width={498} height={166} sizes="144px" />
                       </a>
                       <a id="cubtale-google-play-btn" href={cubtaleLink} target="_blank" rel="sponsored noopener noreferrer" aria-label={`${editorial.downloadCubtale} — Google Play`}>
-                        <Image src="/badges/google-play.png" alt="Get it on Google Play" width={768} height={228} sizes="162px" />
+                        <Image src="/badges/google-play.png" alt={t.storeBadges.googlePlay} width={768} height={228} sizes="162px" />
                       </a>
                     </div>
                   )}
-                  {name !== "Cubtale Pregnancy" && meta.adoptionRate !== undefined && <figcaption>{meta.adoptionRate}% {t.comparison.coverageLabel}</figcaption>}
+                  {name !== "Cubtale Pregnancy" && meta.adoptionRate !== undefined && <figcaption>{formatPercent.format(meta.adoptionRate / 100)} {t.comparison.coverageLabel}</figcaption>}
                 </figure>
                 <div className={styles.reviewCopy}>
                   <p>{review.paragraph}</p>

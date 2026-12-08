@@ -184,8 +184,7 @@
   }
 
   .pump-bar-cta-label {
-    text-align: left;
-    white-space: nowrap;
+    text-align: start;
   }
 
   .pump-bar-cta > svg {
