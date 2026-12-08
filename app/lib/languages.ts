@@ -1,11 +1,11 @@
 export const languages = {
-  en: { name: "English", label: "Site language", direction: "ltr" },
-  es: { name: "Español", label: "Idioma del sitio", direction: "ltr" },
-  fr: { name: "Français", label: "Langue du site", direction: "ltr" },
-  de: { name: "Deutsch", label: "Sprache der Website", direction: "ltr" },
-  it: { name: "Italiano", label: "Lingua del sito", direction: "ltr" },
-  tr: { name: "Türkçe", label: "Site dili", direction: "ltr" },
-  ar: { name: "العربية", label: "لغة الموقع", direction: "rtl" },
+  en: { name: "English", label: "Site language", direction: "ltr", flag: "us" },
+  es: { name: "Español", label: "Idioma del sitio", direction: "ltr", flag: "es" },
+  fr: { name: "Français", label: "Langue du site", direction: "ltr", flag: "fr" },
+  de: { name: "Deutsch", label: "Sprache der Website", direction: "ltr", flag: "de" },
+  it: { name: "Italiano", label: "Lingua del sito", direction: "ltr", flag: "it" },
+  tr: { name: "Türkçe", label: "Site dili", direction: "ltr", flag: "tr" },
+  ar: { name: "العربية", label: "لغة الموقع", direction: "rtl", flag: "sa" },
 } as const;
 
 export type Language = keyof typeof languages;

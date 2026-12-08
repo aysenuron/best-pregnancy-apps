@@ -1,16 +1,25 @@
 "use client";
-import { ChevronDown, Globe } from "lucide-react";
+import Image from "next/image";
+import { ChevronDown } from "lucide-react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { isLanguage, languages } from "@/app/lib/languages";
 
 export function LanguageSwitcher() {
   const { language, setLanguage } = useLanguage();
+  const { flag, label } = languages[language];
 
   return (
     <div className="relative flex shrink-0 items-center">
-      <Globe aria-hidden="true" className="pointer-events-none absolute start-2.5 size-3.5 text-gray-600" />
+      <Image
+        src={`/flags/${flag}.png`}
+        alt=""
+        width={16}
+        height={12}
+        unoptimized
+        className="pointer-events-none absolute start-2"
+      />
       <select
-        aria-label={languages[language].label}
+        aria-label={label}
         value={language}
         onChange={(event) => {
           const nextLanguage = event.currentTarget.value;
